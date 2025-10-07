@@ -1,0 +1,49 @@
+#Comments are in norwegian
+import os
+import requests
+from bs4 import BeautifulSoup
+#import urllib.request #Bruker ikke denne
+import requests
+
+
+htmlFil = "/Users/gabrielhasaniholland-nell/Desktop/PythonProjekter/snapMinneScanner/SnapBilder/html/memories_history.html"
+mappe = "html"
+NEDLASTEDE_MEDIA = "/Users/gabrielhasaniholland-nell/Desktop/PythonProjekter/snapMinneScanner/SnapBilder/NedlastedeResultater"
+
+
+os.makedirs(mappe, exist_ok = True)
+
+with open(htmlFil, "r", encoding = "utf_8") as f:
+    soup = BeautifulSoup(f, "html.parser")
+
+
+
+lenker = []
+
+for a in soup.find_all("a", href=True):
+    href = a["href"]
+    if href.startswith("javascript:downloadMemories('https://"):
+        ren_url = href.replace("javascript:downloadMemories('", "").rstrip("');')")
+        lenker.append(ren_url)
+
+
+print(f"Fant {len(lenker)} lenker")
+
+
+
+for url in lenker:
+    
+    navn = url.rsplit('/',1) [-1]
+
+    filnavn = os.path.join(NEDLASTEDE_MEDIA, navn)
+
+    if not os.path.isfile(filnavn):
+        headers = {"User-Agent": "Mozilla/5.0"}
+
+        r = requests.get(url, stream=True, headers=headers)
+        if r.status_code == 200:
+            with open(filnavn, "wb") as f:
+                for chunk in r.iter_content(8192):
+                    f.write(chunk)
+        else:
+            print(f"Feil {r.status_code} ved nedlasting av {url}")
