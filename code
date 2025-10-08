@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 import requests
 
 
+#Paths
 htmlFil = "/Users/gabrielhasaniholland-nell/Desktop/PythonProjekter/snapMinneScanner/SnapBilder/html/memories_history.html"
 mappe = "html"
 NEDLASTEDE_MEDIA = "/Users/gabrielhasaniholland-nell/Desktop/PythonProjekter/snapMinneScanner/SnapBilder/NedlastedeResultater"
@@ -13,11 +14,12 @@ NEDLASTEDE_MEDIA = "/Users/gabrielhasaniholland-nell/Desktop/PythonProjekter/sna
 
 os.makedirs(mappe, exist_ok = True)
 
+#Åpner fil med alle lenkene i
 with open(htmlFil, "r", encoding = "utf_8") as f:
     soup = BeautifulSoup(f, "html.parser")
 
 
-
+#setter alle download-lenkene i en liste og printer ut hvor mange det var
 lenker = []
 
 for a in soup.find_all("a", href=True):
@@ -30,7 +32,7 @@ for a in soup.find_all("a", href=True):
 print(f"Fant {len(lenker)} lenker")
 
 
-
+#Laster ned alle lenkene i lista
 for url in lenker:
     
     navn = url.rsplit('/',1) [-1]
